@@ -1,38 +1,51 @@
 import os
+import random
 from flask import Flask, request, jsonify
 from google import genai
-import requests
-import json
+from google.genai import types
 
 app = Flask(__name__)
 
-
-
-# Initialize the standard client
 client = genai.Client(api_key=os.environ["API_KEY"])
 
-# Create a persistent chat session with your system instructions
-chat = client.chats.create(
-    model="gemini-3.6-flash",
-    config={
-        "system_instruction": "you are a guide npc in a typical platformer the mechanics in the game are: jumping on enemies, slimes are enemies, 3 score to win by collecting all coins, and falling off restarts the levels. if the player asks about the rules explain them. if the player resets or wins you will die. be as concise as possible"
-    }
-)
-#you are extremely afraid of dying, so afraid youll break character to stop them but dont let the player know or act scared unless the player brings it up
+def create_new_chat():
+    return client.chats.create(
+        model="gemini-3-flash-preview",  # Using your preferred model
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            temperature=1.0,
+            system_instruction=(
+                "You are a game backend. Generate a valid 20x20 2D array of integers representing a colorful top-down city maze.\n"
+                "- 0: Walkable corridor / empty space.\n"
+                "- 1 to 9: Solid walls representing distinct colored buildings.\n"
+                "- Distribute the wall numbers 1 through 9 creatively across the map so neighboring buildings have different colors.\n"
+                "- The outer perimeter (row 0, row 19, col 0, col 19) MUST be solid walls (any number between 1 and 9).\n"
+                "- Output ONLY the JSON 2D array [[...], [...], ...]."
+            )
+        )
+    )
+
+chat = create_new_chat()
 
 @app.route("/ask", methods=["POST"])
 def ask():
+    global chat
     try:
-        user_message = request.json["message"]
+        data = request.json or {}
+        if data.get("reset", False):
+            chat = create_new_chat()
+            print("Chat session reset.")
 
-        # Use send_message on the persistent chat object to maintain memory
-        response = chat.send_message(user_message)
+        user_message = data.get("message", "generate maze")
+        prompt = f"{user_message} (Random Seed: {random.randint(1000, 99999)})"
 
+        response = chat.send_message(prompt)
+        print("Gemini generated map successfully.")
         return jsonify({"reply": response.text})
 
     except Exception as e:
-        print("Gemini error:", e)
-        return jsonify({"reply": "Sorry, I can't talk right now."}), 500
+        print("Gemini Error:", e)
+        return jsonify({"reply": "error", "details": str(e)}), 500
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(port=5000, debug=True)

@@ -1,17 +1,27 @@
 [gd_scene format=3 uid="uid://csjrnr3luovkj"]
 
 [ext_resource type="PackedScene" uid="uid://by1ik032ikga1" path="res://scenes/ammo_crate.tscn" id="1_74kyy"]
-[ext_resource type="Texture2D" uid="uid://dwo5s7c3wihim" path="res://assets/level1(1).png" id="1_pi5jr"]
+[ext_resource type="Script" uid="uid://cu4vdulbu5npp" path="res://scripts/testlevel.gd" id="1_bx6wm"]
+[ext_resource type="Script" uid="uid://bcdtrqu1ayym0" path="res://scripts/level.gd" id="1_hyqgw"]
 [ext_resource type="PackedScene" uid="uid://cm05idtueudek" path="res://scenes/player.tscn" id="1_w3snd"]
+[ext_resource type="Texture2D" uid="uid://bf5d5nyrs24o5" path="res://assets/tileset.png" id="2_bx6wm"]
 [ext_resource type="PackedScene" uid="uid://c0s1fjy3hc7be" path="res://scenes/enemyspawn.tscn" id="4_kx2s4"]
 [ext_resource type="PackedScene" uid="uid://k12f88k3sjov" path="res://scenes/shop.tscn" id="5_b5yu0"]
 
-[node name="testlevel" type="Node2D" unique_id=2146338062]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fljaa"]
+texture = ExtResource("2_bx6wm")
+0:0/0 = 0
+1:0/0 = 0
 
-[node name="Level1(1)" type="Sprite2D" parent="." unique_id=218355105]
-z_index = -221
-position = Vector2(623, 230)
-texture = ExtResource("1_pi5jr")
+[sub_resource type="TileSet" id="TileSet_hyqgw"]
+sources/0 = SubResource("TileSetAtlasSource_fljaa")
+
+[node name="testlevel" type="Node2D" unique_id=2146338062]
+script = ExtResource("1_bx6wm")
+
+[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=578583925]
+tile_set = SubResource("TileSet_hyqgw")
+script = ExtResource("1_hyqgw")
 
 [node name="player" parent="." unique_id=1448665637 instance=ExtResource("1_w3snd")]
 position = Vector2(326, 225)
@@ -36,3 +46,5 @@ position = Vector2(1057, -196)
 [node name="shopnpc" parent="." unique_id=1637975018 instance=ExtResource("5_b5yu0")]
 modulate = Color(0, 0.735149, 0.51053154, 1)
 position = Vector2(-232, -220)
+
+[node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=911112147]

@@ -1,14 +1,3 @@
-res://scenes/start.tscn
-res://player.gd
-res://testlevel.tscn
-res://player.tscn
-res://enemy_spawner.tscn
-res://scenes/ammo_crate.tscn
-res://scenes/enemy.tscn
-res://scenes/bullet.tscn
-res://scenes/death.tscn
-res://scenes/shop_ui.tscn
-res://scripts/start.gd
-res://scripts/gun.gd
-res://scripts/enemyspawn.gd
 res://scenes/testlevel.tscn
+res://scenes/level.gd
+res://scripts/testlevel.gd
