@@ -11,6 +11,7 @@ scale = Vector2(0.26050422, 0.2)
 script = ExtResource("1_y25gk")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1884509204]
+scale = Vector2(0.25, 0.25)
 texture = ExtResource("2_l5glv")
 
 [node name="Timer" type="Timer" parent="." unique_id=1344659033]
@@ -19,7 +20,7 @@ autostart = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=660943345]
 position = Vector2(-3.6608785e-06, -4.7683707e-06)
-scale = Vector2(1, 0.9999998)
+scale = Vector2(0.25, 0.25)
 shape = SubResource("RectangleShape2D_dkoqu")
 
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

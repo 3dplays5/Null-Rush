@@ -10,10 +10,12 @@ size = Vector2(128, 128)
 script = ExtResource("1_qq18h")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1245585424]
+scale = Vector2(0.25, 0.25)
 texture = ExtResource("2_i20cx")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1373988604]
 position = Vector2(0, 1)
+scale = Vector2(0.25, 0.25)
 shape = SubResource("RectangleShape2D_7xlk3")
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]

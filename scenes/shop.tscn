@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://crlvy6g2qa0to" path="res://scripts/shopnpc.gd" id="1_e7rdd"]
 [ext_resource type="Texture2D" uid="uid://bjrerfpwcvxa5" path="res://assets/icon.svg" id="1_viryw"]
 
-
 [sub_resource type="CircleShape2D" id="CircleShape2D_ueold"]
 radius = 335.48325
 
@@ -14,6 +13,7 @@ radius = 56.718605
 script = ExtResource("1_e7rdd")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1495911392]
+scale = Vector2(0.25, 0.25)
 texture = ExtResource("1_viryw")
 
 [node name="Area2D" type="Area2D" parent="." unique_id=277689853]
@@ -23,6 +23,7 @@ shape = SubResource("CircleShape2D_ueold")
 debug_color = Color(0.7135798, 3.85046e-07, 0.37583685, 0.41960785)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1220956713]
+scale = Vector2(0.25, 0.25)
 shape = SubResource("CircleShape2D_dkoqu")
 
 [node name="Label" type="Label" parent="." unique_id=850771811]

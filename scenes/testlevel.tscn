@@ -27,15 +27,11 @@ script = ExtResource("1_hyqgw")
 position = Vector2(326, 225)
 
 [node name="Camera2D" type="Camera2D" parent="player" unique_id=56550279]
-zoom = Vector2(0.42, 0.42)
-limit_left = -1298
-limit_top = -850
-limit_right = 2543
-limit_bottom = 1310
 position_smoothing_enabled = true
 
 [node name="AmmoCrate" parent="." unique_id=567279028 instance=ExtResource("1_74kyy")]
 modulate = Color(0, 1, 1, 1)
+position = Vector2(314, 122)
 
 [node name="Node" type="Node" parent="." unique_id=1921815945]
 
@@ -45,6 +41,6 @@ position = Vector2(1057, -196)
 
 [node name="shopnpc" parent="." unique_id=1637975018 instance=ExtResource("5_b5yu0")]
 modulate = Color(0, 0.735149, 0.51053154, 1)
-position = Vector2(-232, -220)
+position = Vector2(98, 424)
 
 [node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=911112147]

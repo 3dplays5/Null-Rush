@@ -12,9 +12,11 @@ size = Vector2(128, 128)
 script = ExtResource("1_i3pqv")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1424461315]
+scale = Vector2(0.25, 0.25)
 texture = ExtResource("1_4flbx")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1984414440]
+scale = Vector2(0.25, 0.25)
 shape = SubResource("RectangleShape2D_dkoqu")
 
 [node name="gun" parent="." unique_id=1129929867 instance=ExtResource("2_onrkg")]
