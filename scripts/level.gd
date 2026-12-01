@@ -14,7 +14,7 @@ const TILE_DICTIONARY = {
 const SOURCE_ID = 0 # The ID of your TileSet Atlas (default is usually 0)
 
 func _ready() -> void:
-	load_and_build_map("res://level_40x40.json")
+	load_and_build_map("res://saving/level_40x40.json")
 
 func load_and_build_map(file_path: String) -> void:
 	# 1. Read the file

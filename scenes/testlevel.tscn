@@ -20,6 +20,7 @@ sources/0 = SubResource("TileSetAtlasSource_fljaa")
 script = ExtResource("1_bx6wm")
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=578583925]
+tile_map_data = PackedByteArray(0, 0, 251, 255, 254, 255, 0, 0, 0, 0, 0, 0, 0, 0)
 tile_set = SubResource("TileSet_hyqgw")
 script = ExtResource("1_hyqgw")
 
@@ -37,7 +38,7 @@ position = Vector2(314, 122)
 
 [node name="Marker2D" parent="Node" unique_id=944858342 instance=ExtResource("4_kx2s4")]
 modulate = Color(0.7891773, 0.45156753, 1.347661e-06, 1)
-position = Vector2(1057, -196)
+position = Vector2(633, 121)
 
 [node name="shopnpc" parent="." unique_id=1637975018 instance=ExtResource("5_b5yu0")]
 modulate = Color(0, 0.735149, 0.51053154, 1)
