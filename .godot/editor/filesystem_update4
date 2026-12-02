@@ -1,6 +1,4 @@
-res://scenes/bullet.tscn
-res://scenes/enemy.tscn
-res://scenes/gun.tscn
-res://scenes/testlevel.tscn
+res://scenes/player.tscn
 res://scripts/level.gd
-res://scripts/ammo_crate.gd
+res://scenes/testlevel.tscn
+res://scripts/testlevel.gd

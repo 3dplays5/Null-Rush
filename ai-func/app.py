@@ -10,7 +10,7 @@ client = genai.Client(api_key=os.environ["API_KEY"])
 
 def create_new_chat():
     return client.chats.create(
-        model="gemini-3-flash-preview",  # Using your preferred model
+        model="gemini-3.1-flash-lite",  # Using your preferred model
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
             temperature=1.0,

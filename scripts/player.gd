@@ -12,25 +12,26 @@ func _ready() -> void:
 	shopui.hide()
 
 func _physics_process(delta: float) -> void:
-	if Input.is_action_pressed("W"):
-		velocity.y = -SPEED
-	elif Input.is_action_pressed("S"):
-		velocity.y = SPEED
-	else:
-		velocity.y = 0
-	if Input.is_action_pressed("A"):
-		velocity.x = -SPEED
-	elif Input.is_action_pressed("D"):
-		velocity.x = SPEED
-	else:
-		velocity.x = 0
-	if health <= 0:
-		death()
-	
-	move_and_slide()
-	
-	ammo.text = "AMMO: " + str($gun.bullets) + "/" + str($gun.reserve)
-	healthLabel.text = "HEALTH: " + str(health)
+	if Globals.playing:
+		if Input.is_action_pressed("W"):
+			velocity.y = -SPEED
+		elif Input.is_action_pressed("S"):
+			velocity.y = SPEED
+		else:
+			velocity.y = 0
+		if Input.is_action_pressed("A"):
+			velocity.x = -SPEED
+		elif Input.is_action_pressed("D"):
+			velocity.x = SPEED
+		else:
+			velocity.x = 0
+		if health <= 0:
+			death()
+		
+		move_and_slide()
+		
+		ammo.text = "AMMO: " + str($gun.bullets) + "/" + str($gun.reserve)
+		healthLabel.text = "HEALTH: " + str(health)
 
 func shop():
 	shopui.show()

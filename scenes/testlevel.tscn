@@ -25,7 +25,7 @@ tile_set = SubResource("TileSet_hyqgw")
 script = ExtResource("1_hyqgw")
 
 [node name="player" parent="." unique_id=1448665637 instance=ExtResource("1_w3snd")]
-position = Vector2(326, 225)
+position = Vector2(373, 225)
 
 [node name="Camera2D" type="Camera2D" parent="player" unique_id=56550279]
 position_smoothing_enabled = true
@@ -45,3 +45,11 @@ modulate = Color(0, 0.735149, 0.51053154, 1)
 position = Vector2(98, 424)
 
 [node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=911112147]
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=849946739]
+z_index = 4096
+offset_left = -205.0
+offset_top = -99.0
+offset_right = 1285.0
+offset_bottom = 773.0
+color = Color(0, 0, 0, 1)
