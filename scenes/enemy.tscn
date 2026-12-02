@@ -9,7 +9,7 @@ size = Vector2(129, 127)
 [sub_resource type="CircleShape2D" id="CircleShape2D_4gyqm"]
 radius = 43.863426
 
-[node name="CharacterBody2D" type="CharacterBody2D" unique_id=1322628270]
+[node name="enemy" type="CharacterBody2D" unique_id=1322628270]
 script = ExtResource("1_md0e3")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1808173177]

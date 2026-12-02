@@ -1,3 +1,4 @@
+Node
 HTTPRequest
 TileMapLayer
 Label
@@ -8,7 +9,6 @@ CollisionShape2D
 Area2D
 CharacterBody2D
 Timer
-Node
 Marker2D
 Control
 CanvasLayer

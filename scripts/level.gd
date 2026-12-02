@@ -1,8 +1,8 @@
 extends Node2D
-
+var matrix = null
 # In Godot 4.3+, use TileMapLayer. In 4.0-4.2, use TileMap
 @onready var tile_map_layer: TileMapLayer = $"."
-
+@onready var load = $"../ColorRect"
 # Define what each number in your JSON means.
 # Assuming you use a single TileSet source (Source ID 0):
 # Map the integer from JSON to the (X, Y) coordinate in your TileSet Atlas.
@@ -15,6 +15,12 @@ const SOURCE_ID = 0 # The ID of your TileSet Atlas (default is usually 0)
 
 func _ready() -> void:
 	load_and_build_map("res://saving/level_40x40.json")
+	await get_tree().create_timer(10).timeout
+	Globals.playing = true
+	load.hide()
+
+func _physics_process(delta: float) -> void:
+	pass
 
 func load_and_build_map(file_path: String) -> void:
 	# 1. Read the file
@@ -27,8 +33,8 @@ func load_and_build_map(file_path: String) -> void:
 	file.close()
 
 	# 2. Parse JSON
-	var matrix = JSON.parse_string(json_text)
-	
+	matrix = JSON.parse_string(json_text)
+
 	if matrix == null or not matrix is Array:
 		printerr("Failed to parse JSON or data is not a 2D Array")
 		return

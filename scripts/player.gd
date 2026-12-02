@@ -31,6 +31,8 @@ func _physics_process(delta: float) -> void:
 	
 	ammo.text = "AMMO: " + str($gun.bullets) + "/" + str($gun.reserve)
 	healthLabel.text = "HEALTH: " + str(health)
+	
+
 
 func shop():
 	shopui.show()
@@ -46,3 +48,12 @@ func _on_shop_ui_healthup() -> void:
 
 func death() -> void:
 	get_tree().change_scene_to_file("res://scenes/death.tscn")
+
+func _input(event):
+	if event is InputEventKey:
+		if event.pressed:
+			if event.keycode == KEY_S and event.ctrl_pressed:
+				Save.save_game()
+			
+			if event.keycode == KEY_L and event.ctrl_pressed:
+				Save.load_game()
