@@ -17,7 +17,7 @@ func _ready() -> void:
 	load_and_build_map("res://saving/level_40x40.json")
 	await get_tree().create_timer(10).timeout
 	Globals.playing = true
-	load.hide()
+	#load.hide()
 
 func _physics_process(delta: float) -> void:
 	pass

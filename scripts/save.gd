@@ -24,7 +24,7 @@ func save_game() -> void:
 	for ammoBox in level.get_node("AmmoBox").get_children():
 		if ammoBox.is_collected or ammoBox.is_queued_for_deletion():
 			continue
-		ammoBox.append({
+		ammoBoxs.append({
 			"name": str(ammoBox.name),
 			"x": ammoBox.global_position.x,
 			"y": ammoBox.global_position.y,
@@ -66,7 +66,7 @@ func apply_pending() -> void:
 	player.global_position = Vector2(d["player"]["x"], d["player"]["y"])
 
 	#restore(level.get_node("enemy"), d["enemies"])
-	restore(level.get_node("ammoBox"), d["ammoBoxs"])
+	restore(level.get_node("AmmoBox"), d["ammoBoxs"])
 
 
 func restore(parent: Node, saved: Array) -> void:
@@ -81,5 +81,3 @@ func restore(parent: Node, saved: Array) -> void:
 			continue
 		var s: Dictionary = by_name[key]
 		node.global_position = Vector2(s["x"], s["y"])
-		if s.has("direction"):
-			node.set_direction(int(s["direction"]))

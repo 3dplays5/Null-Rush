@@ -23,7 +23,6 @@ const WALL_COLORS = {
 var current_map_matrix: Array = []
 
 func _ready() -> void:
-	Globals.playing = false
 	http.request_completed.connect(_on_ai_map_received)
 	
 	# Scale tiles 5x
@@ -31,6 +30,7 @@ func _ready() -> void:
 	
 	# Create tinted alternative tiles
 	setup_colored_wall_tiles()
+	Save.apply_pending()
 
 
 func setup_colored_wall_tiles() -> void:

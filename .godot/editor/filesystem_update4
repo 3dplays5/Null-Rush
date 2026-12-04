@@ -1,10 +1,4 @@
-res://scenes/testlevel.tscn
-res://scripts/saving.gd
-res://scenes/player.tscn
-res://scripts/player.gd
-res://scenes/enemy.tscn
 res://scripts/save.gd
-res://scripts/ammo_crate.gd
-res://scripts/enemyspawn.gd
-res://scripts/level.gd
+res://scenes/testlevel.tscn
 res://scripts/testlevel.gd
+res://scripts/level.gd

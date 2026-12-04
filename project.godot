@@ -18,6 +18,7 @@ config/icon="res://assets/icon.svg"
 [autoload]
 
 Save="*uid://cur1qvrn7ipfr"
+Globals="*uid://dvhmii0elf3ow"
 
 [display]
 
