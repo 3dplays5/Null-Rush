@@ -12,7 +12,9 @@ func _process(delta: float) -> void:
 
 
 func _on_timer_timeout() -> void:
-	if Globals.playing:
+	if Globals.playing && Globals.to_spawn >= 1:
 		var spawn = enemy.instantiate()
 		add_child(spawn)
 		spawn.transform = self.transform
+		Globals.to_spawn -= 1
+		print(Globals.to_spawn)

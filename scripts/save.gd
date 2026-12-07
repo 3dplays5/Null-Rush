@@ -31,8 +31,9 @@ func save_game() -> void:
 		})
 	
 	var data := {
+		"tospawn": {"left": Globals.to_spawn},
 		"ammoBoxs": ammoBoxs,
-		"player": {"x": player.global_position.x, "y": player.global_position.y},
+		"player": {"x": player.global_position.x, "y": player.global_position.y, "health": player.health, "maxammo": player.gun.maxbullets, "reserve": player.gun.reserve, "ammo": player.gun.bullets},
 		#"enemies": enemies,  # living only		
 	}
 
@@ -64,9 +65,13 @@ func apply_pending() -> void:
 
 	var player := level.find_child("player", true, false) as Node2D
 	player.global_position = Vector2(d["player"]["x"], d["player"]["y"])
-
+	player.health = d["player"]["health"]
+	player.gun.maxbullets = d["player"]["maxammo"]
+	player.gun.bullets = int(d["player"]["ammo"])
+	player.gun.reserve = int(d["player"]["reserve"])
 	#restore(level.get_node("enemy"), d["enemies"])
 	restore(level.get_node("AmmoBox"), d["ammoBoxs"])
+	Globals.to_spawn = int(d["tospawn"]["left"])
 
 
 func restore(parent: Node, saved: Array) -> void:

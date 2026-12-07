@@ -2,6 +2,9 @@ extends CharacterBody2D
 @onready var player = $"../../../player"
 var speed = randf_range(150, 200)
 
+func _ready() -> void:
+	pass
+
 func _physics_process(delta: float) -> void:
 	var direction = (player.global_position - global_position).normalized()
 	velocity = direction * speed
