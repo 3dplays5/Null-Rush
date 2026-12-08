@@ -17,4 +17,3 @@ func _on_timer_timeout() -> void:
 		add_child(spawn)
 		spawn.transform = self.transform
 		Globals.to_spawn -= 1
-		print(Globals.to_spawn)

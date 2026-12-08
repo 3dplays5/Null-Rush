@@ -9,16 +9,6 @@ func save_game() -> void:
 	if player == null:
 		return
 
-
-	#var enemies: Array = []
-	#for enemy in level.get_node("enemy").get_children():
-		#if enemy.is_dead or enemy.is_queued_for_deletion():
-			#continue
-		#enemies.append({
-			#"name": str(enemy.name),
-			#"x": enemy.global_position.x,
-			#"y": enemy.global_position.y,
-		#})
 	
 	var ammoBoxs: Array = []
 	for ammoBox in level.get_node("AmmoBox").get_children():
@@ -34,7 +24,6 @@ func save_game() -> void:
 		"tospawn": {"left": Globals.to_spawn, "alive": Globals.enemies_alive},
 		"ammoBoxs": ammoBoxs,
 		"player": {"x": player.global_position.x, "y": player.global_position.y, "health": player.health, "maxammo": player.gun.maxbullets, "reserve": player.gun.reserve, "ammo": player.gun.bullets},
-		#"enemies": enemies,  # living only		
 	}
 
 	var file := FileAccess.open(SAVE_FILE, FileAccess.WRITE)
@@ -64,17 +53,35 @@ func apply_pending() -> void:
 	var level := get_tree().current_scene
 
 	var player := level.find_child("player", true, false) as Node2D
-	player.global_position = Vector2(d["player"]["x"], d["player"]["y"])
-	player.health = d["player"]["health"]
-	player.gun.maxbullets = d["player"]["maxammo"]
-	player.gun.bullets = int(d["player"]["ammo"])
-	player.gun.reserve = int(d["player"]["reserve"])
-	#restore(level.get_node("enemy"), d["enemies"])
-	restore(level.get_node("AmmoBox"), d["ammoBoxs"])
-	Globals.to_spawn = int(d["tospawn"]["left"])
-	Globals.enemies_alive = int(d["tospawn"]["alive"])
+	player.global_position = Vector2(
+		d.get("player", {}).get("x", player.global_position.x),
+		d.get("player", {}).get("y", player.global_position.y)
+	)
+	# 2. Load player stats (falls back to the player's current/default values if missing)
+	player.health = d.get("health", player.health)
+	player.gun.maxbullets = d.get("maxammo", player.gun.maxbullets)
+	player.gun.bullets = int(d.get("ammo", player.gun.bullets))
+	player.gun.reserve = int(d.get("reserve", player.gun.reserve))
+
+	# 3. Restore nodes (falls back to an empty Array [] or Dictionary {} depending on what restore() expects)
+	restore(level.get_node("AmmoBox"), d.get("ammoBoxs", []))
+
+	# 4. Load enemy spawn counts (falls back to 0 if missing)
+	Globals.to_spawn = int(d.get("left", 0))
+	Globals.enemies_alive = int(d.get("alive", 0))
+	Globals.to_spawn += Globals.enemies_alive# 2. Load player stats (falls back to the player's current/default values if missing)
+	player.health = d.get("health", player.health)
+	player.gun.maxbullets = d.get("maxammo", player.gun.maxbullets)
+	player.gun.bullets = int(d.get("ammo", player.gun.bullets))
+	player.gun.reserve = int(d.get("reserve", player.gun.reserve))
+
+	# 3. Restore nodes (falls back to an empty Array [] or Dictionary {} depending on what restore() expects)
+	restore(level.get_node("AmmoBox"), d.get("ammoBoxs", []))
+
+	# 4. Load enemy spawn counts (falls back to 0 if missing)
+	Globals.to_spawn = int(d.get("left", 0))
+	Globals.enemies_alive = int(d.get("alive", 0))
 	Globals.to_spawn += Globals.enemies_alive
-	Globals.enemies_alive = 0
 
 
 func restore(parent: Node, saved: Array) -> void:
@@ -85,7 +92,7 @@ func restore(parent: Node, saved: Array) -> void:
 	for node in parent.get_children():
 		var key := str(node.name)
 		if not by_name.has(key):
-			node.queue_free()   # was collected / killed
+			node.queue_free()   # was collected / kille0d
 			continue
 		var s: Dictionary = by_name[key]
 		node.global_position = Vector2(s["x"], s["y"])
