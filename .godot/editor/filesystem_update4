@@ -1,7 +1,7 @@
-res://scripts/level.gd
-res://scenes/testlevel.tscn
-res://scripts/save.gd
-res://scripts/globals.gd
-res://scripts/enemyspawn.gd
 res://scenes/enemy.tscn
 res://scripts/enemy.gd
+res://scripts/save.gd
+res://scenes/player.tscn
+res://scripts/player.gd
+res://scripts/globals.gd
+res://scripts/level.gd

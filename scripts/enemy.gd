@@ -3,7 +3,7 @@ extends CharacterBody2D
 var speed = randf_range(150, 200)
 
 func _ready() -> void:
-	pass
+	Globals.enemies_alive += 1
 
 func _physics_process(delta: float) -> void:
 	var direction = (player.global_position - global_position).normalized()
@@ -18,6 +18,8 @@ func _on_area_2d_area_entered(area: Area2D) -> void:
 
 func _on_area_2d_body_entered(body: Node2D) -> void:
 	if body.is_in_group("bullet"):
+		Globals.enemies_alive -= 1
+		Globals.to_kill -= 1
 		body.queue_free()
 		queue_free()
 	if body.is_in_group("player"):

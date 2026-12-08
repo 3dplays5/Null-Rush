@@ -31,7 +31,7 @@ func save_game() -> void:
 		})
 	
 	var data := {
-		"tospawn": {"left": Globals.to_spawn},
+		"tospawn": {"left": Globals.to_spawn, "alive": Globals.enemies_alive},
 		"ammoBoxs": ammoBoxs,
 		"player": {"x": player.global_position.x, "y": player.global_position.y, "health": player.health, "maxammo": player.gun.maxbullets, "reserve": player.gun.reserve, "ammo": player.gun.bullets},
 		#"enemies": enemies,  # living only		
@@ -72,6 +72,9 @@ func apply_pending() -> void:
 	#restore(level.get_node("enemy"), d["enemies"])
 	restore(level.get_node("AmmoBox"), d["ammoBoxs"])
 	Globals.to_spawn = int(d["tospawn"]["left"])
+	Globals.enemies_alive = int(d["tospawn"]["alive"])
+	Globals.to_spawn += Globals.enemies_alive
+	Globals.enemies_alive = 0
 
 
 func restore(parent: Node, saved: Array) -> void:

@@ -15,6 +15,7 @@ const SOURCE_ID = 0 # The ID of your TileSet Atlas (default is usually 0)
 
 func _ready() -> void:
 	Globals.to_spawn = 30
+	Globals.to_kill = Globals.to_spawn
 	load_and_build_map("res://saving/level_40x40.json")
 	await get_tree().create_timer(10).timeout
 	Globals.playing = true

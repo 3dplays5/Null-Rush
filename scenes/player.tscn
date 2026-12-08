@@ -51,6 +51,15 @@ offset_bottom = 603.0
 theme_override_font_sizes/font_size = 26
 text = "HEALTH"
 
+[node name="Enemies alive" type="Label" parent="CanvasLayer/Control" unique_id=414169036]
+layout_mode = 0
+offset_left = 410.0
+offset_right = 665.0
+offset_bottom = 40.0
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 29
+text = "ENEMIES LEFT"
+
 [node name="shop UI" parent="CanvasLayer" unique_id=396503215 instance=ExtResource("4_hqtel")]
 
 [connection signal="ammoup" from="CanvasLayer/shop UI" to="." method="_on_shop_ui_ammoup"]

@@ -3,6 +3,7 @@ var dmg = 1
 @onready var gun = $gun
 @onready var ammo = $CanvasLayer/Control/ammo
 @onready var healthLabel = $CanvasLayer/Control/healthLabel
+@onready var enemiesleft = $"CanvasLayer/Control/Enemies alive"
 var health: int = 100
 const SPEED = 500.0
 const JUMP_VELOCITY = -400.0
@@ -31,7 +32,7 @@ func _physics_process(delta: float) -> void:
 	
 	ammo.text = "AMMO: " + str($gun.bullets) + "/" + str($gun.reserve)
 	healthLabel.text = "HEALTH: " + str(health)
-	
+	enemiesleft.text = "ENEMIES ALIVE: " + str(Globals.to_kill)
 
 
 func shop():
