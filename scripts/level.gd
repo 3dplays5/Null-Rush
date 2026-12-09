@@ -2,7 +2,6 @@ extends Node2D
 var matrix = null
 # In Godot 4.3+, use TileMapLayer. In 4.0-4.2, use TileMap
 @onready var tile_map_layer: TileMapLayer = $"."
-@onready var load = $"../ColorRect"
 # Define what each number in your JSON means.
 # Assuming you use a single TileSet source (Source ID 0):
 # Map the integer from JSON to the (X, Y) coordinate in your TileSet Atlas.

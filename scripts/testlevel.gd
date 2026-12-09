@@ -3,6 +3,9 @@ extends Node
 
 const PORT = 25565
 const SOURCE_ID = 0
+const CHUNK_SIZE = 20
+const TRIGGER_DISTANCE = 5
+const SAVE_FILE_PATH = "user://savegame.json"
 
 # Colors for walls 1 to 9
 const WALL_COLORS = {
@@ -22,6 +25,8 @@ const WALL_COLORS = {
 
 var current_map_matrix: Array = []
 
+var proximity_timer: float = 0.0
+
 func _ready() -> void:
 	http.request_completed.connect(_on_ai_map_received)
 	
@@ -30,8 +35,19 @@ func _ready() -> void:
 	
 	# Create tinted alternative tiles
 	setup_colored_wall_tiles()
+	Save.setup_tile_sources()
 	Save.apply_pending()
 
+func _physics_process(delta: float) -> void:
+	if not multiplayer.is_server():
+		return
+		
+	proximity_timer += delta
+	if proximity_timer >= 0.25:
+		proximity_timer = 0.0
+		Save.check_players_proximity()
+		
+		
 
 func setup_colored_wall_tiles() -> void:
 	var tile_set = tile_map_layer.tile_set
