@@ -11,22 +11,22 @@ var chunk_queue: Array[Vector2i] = []
 var is_requesting_chunk: bool = false
 var current_requesting_coord: Vector2i = Vector2i.ZERO
 var proximity_timer: float = 0.0
-@onready var tile_map_layer: TileMapLayer = $TileMapLayer
-@onready var http: HTTPRequest = $HTTPRequest
-
+var tile_map_layer: TileMapLayer
+var http: HTTPRequest
+var active_request_type: String = ""
 
 # Map each cell ID to its PNG file
 const TILE_TEXTURES = {
-	0: "res://path1.png",
-	1: "res://building1.png",
-	2: "res://building2.png",
-	3: "res://building3.png",
-	4: "res://building4.png",
-	5: "res://building5.png",
-	6: "res://building6.png",
-	7: "res://building7.png",
-	8: "res://building8.png",
-	9: "res://building9.png"
+	0: "res://assets/path1.png",
+	1: "res://assets/building1.png",
+	2: "res://assets/building2.png",
+	3: "res://assets/building3.png",
+	4: "res://assets/building4.png",
+	5: "res://assets/building5.png",
+	6: "res://assets/building6.png",
+	7: "res://assets/building7.png",
+	8: "res://assets/building8.png",
+	9: "res://assets/building9.png"
 }
 
 func save_game() -> void:
@@ -58,6 +58,19 @@ func save_game() -> void:
 	file.store_string(JSON.stringify(data))
 	file.close()
 
+func setup(level: Node) -> void:
+	tile_map_layer = level.find_child("TileMapLayer", true, false) as TileMapLayer
+	http = level.find_child("HTTPRequest", true, false) as HTTPRequest
+
+	if tile_map_layer == null:
+		push_error("Save: Could not find TileMapLayer in level!")
+		return
+
+	if http == null:
+		push_error("Save: Could not find HTTPRequest in level!")
+		return
+
+	# Connect HTTP signal
 
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE_FILE):
@@ -155,7 +168,7 @@ func check_players_proximity() -> void:
 	var player := level.find_child("player", true, false) as Node2D
 	if player == null:
 		return
-			
+	else:
 		var local_tile = tile_map_layer.local_to_map(tile_map_layer.to_local(player.global_position))
 		
 		var current_chunk = Vector2i(
@@ -196,9 +209,10 @@ func check_players_proximity() -> void:
 func queue_chunk(coord: Vector2i) -> void:
 	if generated_chunks.has(coord) or coord in chunk_queue:
 		return
+
 	if is_requesting_chunk and current_requesting_coord == coord:
 		return
-		
+
 	chunk_queue.append(coord)
 	process_chunk_queue()
 
@@ -210,6 +224,7 @@ func process_chunk_queue() -> void:
 	current_requesting_coord = chunk_queue.pop_front()
 	
 	print("Requesting AI for chunk at: ", current_requesting_coord)
+	await get_tree().create_timer(3).timeout
 	request_ai_chunk(current_requesting_coord)
 
 func request_ai_chunk(coord: Vector2i) -> void:
@@ -291,7 +306,7 @@ func build_chunk(chunk_coord: Vector2i, matrix: Array) -> void:
 				var world_pos = tile_map_layer.to_global(tile_map_layer.map_to_local(global_tile_pos))
 
 func get_fallback_chunk() -> Array:
-	var file_path := "res://level_40x40.json"
+	var file_path := "res://saving/level_40x40.json"
 	if not FileAccess.file_exists(file_path):
 		push_error("Fallback JSON not found at: " + file_path)
 		return []

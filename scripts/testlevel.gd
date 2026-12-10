@@ -28,6 +28,10 @@ var current_map_matrix: Array = []
 var proximity_timer: float = 0.0
 
 func _ready() -> void:
+	Save.setup(self)
+
+	if Save.tile_map_layer == null or Save.http == null:
+		return
 	http.request_completed.connect(_on_ai_map_received)
 	
 	# Scale tiles 5x
@@ -37,6 +41,7 @@ func _ready() -> void:
 	setup_colored_wall_tiles()
 	Save.setup_tile_sources()
 	Save.apply_pending()
+
 
 func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server():
