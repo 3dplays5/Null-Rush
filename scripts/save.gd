@@ -19,7 +19,9 @@ func save_game() -> void:
 			"x": player.global_position.x if player else 0.0,
 			"y": player.global_position.y if player else 0.0,
 			"health": player.get("health") if player and "health" in player else 100,
-			"ammo": player.get("ammo") if player and "ammo" in player else 30
+			"ammo": player.get("bullets") if player and "bullets" in player else 12,
+			"reserve": player.get("reserve") if player and "reserve" in player else 120,
+			"maxbullets": player.get("maxbullets") if player and "maxbullets" in player else player.get("ammo"),
 		},
 		"ammo_boxes": []
 	}
@@ -61,7 +63,7 @@ func load_game() -> void:
 	var save_data = json.data
 	chunks = save_data.get("chunks", {})
 
-	var root = get_tree().current_scenesa
+	var root = get_tree().current_scene
 	if root.has_method("rebuild_all_chunks"):
 		root.rebuild_all_chunks(chunks)
 
@@ -72,6 +74,10 @@ func load_game() -> void:
 		if "health" in save_data["player"] and "health" in player:
 			player.health = save_data["player"]["health"]
 		if "ammo" in save_data["player"] and "ammo" in player:
-			player.ammo = save_data["player"]["ammo"]
+			player.bullets = save_data["player"]["ammo"]
+		if "reserve" in save_data["player"] and "reserve" in player:
+			player.reserve = save_data["player"]["reserve"]
+		if "maxbullets" in save_data["player"] and "maxbullets" in player:
+			player.maxbullets = save_data["player"]["maxbullets"]
 
 	print("[Save] Game loaded successfully!")

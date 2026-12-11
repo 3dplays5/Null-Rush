@@ -8,7 +8,9 @@ var health: int = 100
 const SPEED = 500.0
 const JUMP_VELOCITY = -400.0
 @onready var shopui = $"CanvasLayer/shop UI"
-
+var bullets = 12
+var reserve = 120
+var maxbullets = 12
 func _ready() -> void:
 	shopui.hide()
 
@@ -30,7 +32,7 @@ func _physics_process(delta: float) -> void:
 	
 	move_and_slide()
 	
-	ammo.text = "AMMO: " + str($gun.bullets) + "/" + str($gun.reserve)
+	ammo.text = "AMMO: " + str(bullets) + "/" + str(reserve)
 	healthLabel.text = "HEALTH: " + str(health)
 	enemiesleft.text = "ENEMIES ALIVE: " + str(Globals.to_kill)
 
@@ -41,8 +43,8 @@ func shopexit():
 	shopui.hide()
 
 func _on_shop_ui_ammoup() -> void:
-	$gun.reserve += 24
-	$gun.maxbullets += 2
+	reserve += 24
+	maxbullets += 2
 
 func _on_shop_ui_healthup() -> void:
 	health += 25
