@@ -1,188 +1,242 @@
-class_name Game
-extends Node
+extends Node2D
 
-const PORT = 25565
-const SOURCE_ID = 0
-const CHUNK_SIZE = 20
-const TRIGGER_DISTANCE = 5
-const SAVE_FILE_PATH = "user://savegame.json"
+@onready var tile_map: TileMapLayer = $TileMapLayer
+@onready var player: CharacterBody2D = $player
+@onready var http_request: HTTPRequest = $HTTPRequest
 
-# Colors for walls 1 to 9
-const WALL_COLORS = {
-	1: Color("ff4d4d"), # Neon Red
-	2: Color("4d79ff"), # Royal Blue
-	3: Color("4dff4d"), # Lime Green
-	4: Color("ffff4d"), # Yellow
-	5: Color("b84dff"), # Purple
-	6: Color("4dffff"), # Cyan
-	7: Color("ff944d"), # Orange
-	8: Color("ff4da6"), # Pink
-	9: Color("d9d9d9")  # Gray / Concrete
+const CHUNK_SIZE: int = 20
+const TILE_PIXEL_SIZE: Vector2i = Vector2i(16, 16)
+const MAP_SCALE: float = 5.0
+const TRIGGER_DISTANCE: int = 5 # Cells from boundary to trigger neighbor generation
+
+var generated_chunks: Dictionary = {} # Vector2i -> Array (20x20 matrix)
+var pending_chunks: Array[Vector2i] = []
+var is_requesting: bool = false
+var current_request_chunk: Vector2i
+
+# Texture paths
+const TILE_TEXTURES = {
+	0: "res://path1.png",
+	1: "res://building1.png",
+	2: "res://building2.png",
+	3: "res://building3.png",
+	4: "res://building4.png",
+	5: "res://building5.png",
+	6: "res://building6.png",
+	7: "res://building7.png",
+	8: "res://building8.png",
+	9: "res://building9.png"
 }
 
-@onready var http: HTTPRequest = $HTTPRequest
-@onready var tile_map_layer: TileMapLayer = $TileMapLayer
-
-var current_map_matrix: Array = []
-
-var proximity_timer: float = 0.0
-
 func _ready() -> void:
-	Save.setup(self)
+	Globals.to_kill = 30
+	Globals.to_spawn = Globals.to_kill
+	# 1. Scale the TileMapLayer 5x larger than player
+	tile_map.scale = Vector2(MAP_SCALE, MAP_SCALE)
 
-	if Save.tile_map_layer == null or Save.http == null:
-		return
-	http.request_completed.connect(_on_ai_map_received)
-	
-	# Scale tiles 5x
-	tile_map_layer.scale = Vector2(5.0, 5.0)
-	
-	# Create tinted alternative tiles
-	setup_colored_wall_tiles()
-	Save.setup_tile_sources()
-	Save.apply_pending()
+	# 2. Setup TileSet with collision layers and textures
+	setup_tileset()
 
+	# 3. Connect HTTP request
+	http_request.request_completed.connect(_on_http_request_completed)
 
-func _physics_process(delta: float) -> void:
-	if not multiplayer.is_server():
-		return
-		
-	proximity_timer += delta
-	if proximity_timer >= 0.25:
-		proximity_timer = 0.0
-		Save.check_players_proximity()
-		
-		
+	# 4. Generate starting chunk at (0, 0)
+	request_chunk(Vector2i(0, 0))
+	Globals.playing = true
 
-func setup_colored_wall_tiles() -> void:
-	var tile_set = tile_map_layer.tile_set
-	if not tile_set:
-		printerr("ERROR: TileMapLayer has no TileSet assigned in the Inspector!")
-		return
-		
-	# 1. Automatically create a Physics Layer if none exists
-	if tile_set.get_physics_layers_count() == 0:
-		tile_set.add_physics_layer()
-		print("Added Physics Layer 0 to TileSet.")
+func _process(_delta: float) -> void:
+	check_player_chunk_proximity()
+	process_chunk_queue()
 
-	var source = tile_set.get_source(SOURCE_ID) as TileSetAtlasSource
-	if not source:
-		printerr("ERROR: Could not find TileSetAtlasSource with ID %d" % SOURCE_ID)
+# --- Proximity & Infinite Generation ---
+func check_player_chunk_proximity() -> void:
+	if player == null or not is_instance_valid(player):
 		return
 
-	# 2. Calculate a square collision box matching the tile size (centered at 0, 0)
-	var half_size: Vector2 = Vector2(tile_set.tile_size) / 2.0
-	var box_polygon = PackedVector2Array([
-		Vector2(-half_size.x, -half_size.y),
-		Vector2(half_size.x, -half_size.y),
-		Vector2(half_size.x, half_size.y),
-		Vector2(-half_size.x, half_size.y)
-	])
+	# Convert player world position to tile coordinates
+	var effective_tile_size: Vector2 = Vector2(TILE_PIXEL_SIZE) * MAP_SCALE
+	var player_tile: Vector2i = Vector2i(
+		int(floor(player.global_position.x / effective_tile_size.x)),
+		int(floor(player.global_position.y / effective_tile_size.y))
+	)
 
-	# 3. Apply color AND collision hitbox to all alternative tiles (1 to 9)
-	for wall_id in WALL_COLORS.keys():
-		if not source.has_alternative_tile(Vector2i(0, 0), wall_id):
-			source.create_alternative_tile(Vector2i(0, 0), wall_id)
-		
-		var tile_data = source.get_tile_data(Vector2i(0, 0), wall_id)
-		if tile_data:
-			# Apply color tint
-			tile_data.modulate = WALL_COLORS[wall_id]
-			
-			# Apply solid collision polygon to Physics Layer 0
-			tile_data.set_collision_polygons_count(0, 1)
-			tile_data.set_collision_polygon_points(0, 0, box_polygon)
+	# Calculate current chunk coordinates
+	var current_chunk: Vector2i = Vector2i(
+		int(floor(float(player_tile.x) / CHUNK_SIZE)),
+		int(floor(float(player_tile.y) / CHUNK_SIZE))
+	)
 
-	# Also give the base tile (0, 0) collision just in case
-	var base_data = source.get_tile_data(Vector2i(0, 0), 0)
-	if base_data:
-		base_data.set_collision_polygons_count(0, 1)
-		base_data.set_collision_polygon_points(0, 0, box_polygon)
+	# Coordinates inside current chunk (0 to 19)
+	var local_x: int = posmod(player_tile.x, CHUNK_SIZE)
+	var local_y: int = posmod(player_tile.y, CHUNK_SIZE)
 
-	
-	request_ai_maze()
+	# Check borders and diagonal corners
+	var check_offsets: Array[Vector2i] = []
 
+	if local_x <= TRIGGER_DISTANCE:
+		check_offsets.append(Vector2i(-1, 0)) # Left
+	elif local_x >= CHUNK_SIZE - 1 - TRIGGER_DISTANCE:
+		check_offsets.append(Vector2i(1, 0))  # Right
 
-func request_ai_maze() -> void:
-	var url := "http://127.0.0.1:5000/ask"
-	var headers := ["Content-Type: application/json"]
-	var data := {
-		"message": "Generate a fresh 20x20 colorful city maze with walls 1-9.",
-		"reset": true
-	}
-	var err = http.request(url, headers, HTTPClient.METHOD_POST, JSON.stringify(data))
-	if err != OK:
-		printerr("HTTP Request failed to send. Error code: ", err)
-		load_fallback_map()
+	if local_y <= TRIGGER_DISTANCE:
+		check_offsets.append(Vector2i(0, -1)) # Top
+	elif local_y >= CHUNK_SIZE - 1 - TRIGGER_DISTANCE:
+		check_offsets.append(Vector2i(0, 1))  # Bottom
 
-func _on_ai_map_received(result: int, response_code: int, headers: PackedStringArray, body: PackedByteArray) -> void:
+	# Include diagonals if near corner
+	if local_x <= TRIGGER_DISTANCE and local_y <= TRIGGER_DISTANCE:
+		check_offsets.append(Vector2i(-1, -1))
+	elif local_x >= CHUNK_SIZE - 1 - TRIGGER_DISTANCE and local_y <= TRIGGER_DISTANCE:
+		check_offsets.append(Vector2i(1, -1))
+	elif local_x <= TRIGGER_DISTANCE and local_y >= CHUNK_SIZE - 1 - TRIGGER_DISTANCE:
+		check_offsets.append(Vector2i(-1, 1))
+	elif local_x >= CHUNK_SIZE - 1 - TRIGGER_DISTANCE and local_y >= CHUNK_SIZE - 1 - TRIGGER_DISTANCE:
+		check_offsets.append(Vector2i(1, 1))
+
+	# Queue neighbors that don't exist yet
+	for offset in check_offsets:
+		var target_chunk: Vector2i = current_chunk + offset
+		request_chunk(target_chunk)
+
+func request_chunk(chunk_coord: Vector2i) -> void:
+	if generated_chunks.has(chunk_coord) or pending_chunks.has(chunk_coord):
+		return
+	if is_requesting and current_request_chunk == chunk_coord:
+		return
+	pending_chunks.append(chunk_coord)
+
+func process_chunk_queue() -> void:
+	if is_requesting or pending_chunks.is_empty():
+		return
+
+	# Ensure HTTPRequest is idle
+	if http_request.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+		return
+
+	current_request_chunk = pending_chunks.pop_front()
+	is_requesting = true
+
+	var body = JSON.stringify({
+		"message": "Generate a 20x20 top-down map chunk for coordinates %d,%d." % [current_request_chunk.x, current_request_chunk.y],
+		"seed": randi()
+	})
+	var headers = ["Content-Type: application/json"]
+	var error = http_request.request("http://127.0.0.1:5000/ask", headers, HTTPClient.METHOD_POST, body)
+	if error != OK:
+		print("HTTP Request failed to start: ", error)
+		is_requesting = false
+		# Fallback: generate local chunk on error
+		generate_fallback_chunk(current_request_chunk)
+
+func _on_http_request_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	is_requesting = false
+
 	if result != HTTPRequest.RESULT_SUCCESS or response_code != 200:
-		printerr("AI Server error (Code: %d). Loading fallback map..." % response_code)
-		load_fallback_map()
+		print("AI generation failed (Code %d). Using procedural fallback." % response_code)
+		generate_fallback_chunk(current_request_chunk)
 		return
 
-	var body_text = body.get_string_from_utf8()
-	var json_res = JSON.parse_string(body_text)
-	
-	if typeof(json_res) != TYPE_DICTIONARY or not json_res.has("reply"):
-		printerr("Invalid response from Flask. Loading fallback map...")
-		load_fallback_map()
+	var json = JSON.new()
+	if json.parse(body.get_string_from_utf8()) == OK:
+		var response_data = json.data
+		var matrix_raw = response_data.get("reply", "")
+
+		# Parse inner matrix string if returned as string
+		var matrix_json = JSON.new()
+		if typeof(matrix_raw) == TYPE_STRING and matrix_json.parse(matrix_raw) == OK:
+			build_chunk(current_request_chunk, matrix_json.data)
+		elif typeof(matrix_raw) == TYPE_ARRAY:
+			build_chunk(current_request_chunk, matrix_raw)
+		else:
+			generate_fallback_chunk(current_request_chunk)
+	else:
+		generate_fallback_chunk(current_request_chunk)
+
+func build_chunk(chunk_coord: Vector2i, matrix: Array) -> void:
+	# Keep existing chunk intact
+	if generated_chunks.has(chunk_coord):
 		return
 
-	var raw_reply: String = json_res["reply"]
-	
-	# Extract only the 2D array portion between [ and ]
-	var start_idx = raw_reply.find("[")
-	var end_idx = raw_reply.rfind("]")
-	if start_idx != -1 and end_idx != -1 and end_idx > start_idx:
-		raw_reply = raw_reply.substr(start_idx, end_idx - start_idx + 1)
+	generated_chunks[chunk_coord] = matrix
+	Save.chunks[str(chunk_coord.x) + "," + str(chunk_coord.y)] = matrix
 
-	var matrix = JSON.parse_string(raw_reply)
-	if matrix == null or not matrix is Array:
-		printerr("Could not parse matrix from AI. Loading fallback map...")
-		load_fallback_map()
-		return
+	var start_tile_x = chunk_coord.x * CHUNK_SIZE
+	var start_tile_y = chunk_coord.y * CHUNK_SIZE
 
-	# Success: Build AI Map
-	current_map_matrix = matrix
-	build_map(matrix)
+	for y in range(CHUNK_SIZE):
+		for x in range(CHUNK_SIZE):
+			var tile_id: int = 0
+			if y < matrix.size() and x < matrix[y].size():
+				tile_id = int(matrix[y][x])
 
-func load_fallback_map() -> void:
-	# Generates a quick procedural 20x20 map so the game never freezes if AI fails
-	var fallback: Array = []
-	for y in range(20):
+			# Guarantee corridors on chunk boundaries (middle columns/rows)
+			if x == 9 or x == 10 or y == 9 or y == 10:
+				tile_id = 0
+
+			tile_id = clampi(tile_id, 0, 9)
+			var world_cell = Vector2i(start_tile_x + x, start_tile_y + y)
+			tile_map.set_cell(world_cell, tile_id, Vector2i.ZERO)
+
+func generate_fallback_chunk(chunk_coord: Vector2i) -> void:
+	var matrix: Array = []
+	for y in range(CHUNK_SIZE):
 		var row: Array = []
-		for x in range(20):
-			if x == 0 or x == 19 or y == 0 or y == 19:
-				row.append(randi_range(1, 9))
-			elif (x % 3 == 0 and y % 3 == 0):
-				row.append(randi_range(1, 9))
-			else:
+		for x in range(CHUNK_SIZE):
+			if x == 9 or x == 10 or y == 9 or y == 10:
 				row.append(0)
-		fallback.append(row)
-	
-	current_map_matrix = fallback
-	build_map(fallback)
-
-@rpc("reliable")
-func sync_map_to_client(matrix: Array) -> void:
-	current_map_matrix = matrix
-	build_map(matrix)
-
-func build_map(matrix: Array) -> void:
-	tile_map_layer.clear()
-
-	for y in range(matrix.size()):
-		for x in range(matrix[y].size()):
-			var cell_type = int(matrix[y][x])
-			var cell_pos = Vector2i(x, y)
-			
-			if cell_type >= 1 and cell_type <= 9:
-				# Set cell with colored alternative tile ID
-				tile_map_layer.set_cell(cell_pos, SOURCE_ID, Vector2i(0, 0), cell_type)
 			else:
-				# Air / Walkable Corridor
-				tile_map_layer.set_cell(cell_pos, SOURCE_ID, Vector2i(-1, -1))
-				
-				# Add to spawn locations
-				var world_pos = tile_map_layer.to_global(tile_map_layer.map_to_local(cell_pos))
+				row.append(randi_range(0, 9) if randf() < 0.25 else 0)
+		matrix.append(row)
+	build_chunk(chunk_coord, matrix)
+
+# --- TileSet Setup with Collisions & Textures ---
+func setup_tileset() -> void:
+	var ts = TileSet.new()
+	ts.tile_size = TILE_PIXEL_SIZE
+	ts.add_physics_layer() # Physics Layer 0 for solid wall hitboxes
+
+	for id in range(10):
+		var tex_path = TILE_TEXTURES.get(id, "")
+		var texture: Texture2D
+
+		if ResourceLoader.exists(tex_path):
+			texture = load(tex_path)
+		else:
+			# Fallback solid color image so tiles are never missing/white
+			var img = Image.create(16, 16, false, Image.FORMAT_RGBA8)
+			var color = Color(0.2, 0.2, 0.2) if id == 0 else Color(0.7 - id * 0.05, 0.3, 0.2)
+			img.fill(color)
+			texture = ImageTexture.create_from_image(img)
+
+		var source = TileSetAtlasSource.new()
+		source.texture = texture
+		source.texture_region_size = TILE_PIXEL_SIZE
+		ts.add_source(source, id)
+
+		source.create_tile(Vector2i.ZERO)
+
+		# Add full-box collision to buildings (1 through 9). 0 is walkable path.
+		if id > 0:
+			var tile_data = source.get_tile_data(Vector2i.ZERO, 0)
+			if tile_data:
+				var half_size = Vector2(TILE_PIXEL_SIZE) / 2.0
+				var polygon = PackedVector2Array([
+					-half_size,
+					Vector2(half_size.x, -half_size.y),
+					half_size,
+					Vector2(-half_size.x, half_size.y)
+				])
+				tile_data.add_collision_polygon(0)
+				tile_data.set_collision_polygon_points(0, 0, polygon)
+
+	tile_map.tile_set = ts
+
+# --- Rebuild From Save ---
+func rebuild_all_chunks(saved_chunks: Dictionary) -> void:
+	tile_map.clear()
+	generated_chunks.clear()
+	for key in saved_chunks.keys():
+		var parts = key.split(",")
+		if parts.size() == 2:
+			var coord = Vector2i(int(parts[0]), int(parts[1]))
+			build_chunk(coord, saved_chunks[key])
