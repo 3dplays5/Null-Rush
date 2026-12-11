@@ -8,6 +8,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var direction = (player.global_position - global_position).normalized()
 	velocity = direction * speed
+	if Globals.enemies_alive <= 0:
+		queue_free()
 	move_and_slide()
 
 

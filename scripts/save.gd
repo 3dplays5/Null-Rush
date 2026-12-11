@@ -23,6 +23,11 @@ func save_game() -> void:
 			"reserve": player.get("reserve") if player and "reserve" in player else 120,
 			"maxbullets": player.get("maxbullets") if player and "maxbullets" in player else player.get("ammo"),
 		},
+		"enemies": {
+			"tospawn": Globals.to_spawn,
+			"tokill": Globals.to_kill,
+			"alive": Globals.enemies_alive
+		},
 		"ammo_boxes": []
 	}
 
@@ -79,5 +84,8 @@ func load_game() -> void:
 			player.reserve = save_data["player"]["reserve"]
 		if "maxbullets" in save_data["player"] and "maxbullets" in player:
 			player.maxbullets = save_data["player"]["maxbullets"]
+		Globals.enemies_alive = save_data["enemies"]["alive"]
+		Globals.to_kill = save_data["enemies"]["tokill"]
+		Globals.to_spawn = save_data["enemies"]["tospawn"]
 
 	print("[Save] Game loaded successfully!")
