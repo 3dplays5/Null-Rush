@@ -1,7 +1,7 @@
 extends CharacterBody2D
 var dmg = 1
 @onready var gun = $gun
-@onready var ammo = $CanvasLayer/Control/ammo
+@onready var ammo: Label = $CanvasLayer/Control/ammo
 @onready var healthLabel = $CanvasLayer/Control/healthLabel
 @onready var enemiesleft = $"CanvasLayer/Control/Enemies alive"
 var health: int = 100
