@@ -1,7 +1,7 @@
 extends Area2D
 
-
-
+var reloading = false
+@onready var anim = $AnimationPlayer
 var bullet = preload("res://scenes/bullet.tscn")
 @onready var sprite = $Sprite2D
 
@@ -18,14 +18,19 @@ func _process(delta: float) -> void:
 	else:
 		sprite.flip_v = true
 	
-	if Input.is_action_just_pressed("fire") && owner.bullets > 0:
+	if Input.is_action_just_pressed("fire") && owner.bullets > 0 && reloading == false:
 		fire()
 		owner.bullets -= 1
 	if Input.is_action_just_pressed("reload"):
+		
+		reloading = true
+		anim.play("reload")
 		await get_tree().create_timer(0.6).timeout
 		while owner.bullets != owner.maxbullets:
 			owner.bullets += 1
 			owner.reserve -= 1
+		anim.play("RESET")
+		reloading = false
 		
 
 
