@@ -3,6 +3,43 @@
 [ext_resource type="Script" uid="uid://dq6fkxk34uu2a" path="res://scripts/gun.gd" id="1_dk5gl"]
 [ext_resource type="Texture2D" uid="uid://bjrerfpwcvxa5" path="res://assets/icon.svg" id="1_vk1bi"]
 
+[sub_resource type="Animation" id="Animation_og67c"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="Animation_gp1hk"]
+resource_name = "reload"
+length = 0.57
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.13333334, 0.26666668, 0.53333336),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 1.4984632, 3.2207916, 6.2831855]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_qd4js"]
+_data = {
+&"RESET": SubResource("Animation_og67c"),
+&"reload": SubResource("Animation_gp1hk")
+}
+
 [node name="gun" type="Area2D" unique_id=1129929867]
 script = ExtResource("1_dk5gl")
 
@@ -14,3 +51,6 @@ texture = ExtResource("1_vk1bi")
 [node name="Marker2D" type="Marker2D" parent="." unique_id=954400193]
 position = Vector2(33.65001, 0)
 scale = Vector2(0.2, 0.2)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=248989771]
+libraries/ = SubResource("AnimationLibrary_qd4js")
