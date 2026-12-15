@@ -22,6 +22,8 @@ script = ExtResource("1_bx6wm")
 tile_map_data = PackedByteArray(0, 0, 251, 255, 254, 255, 0, 0, 0, 0, 0, 0, 0, 0)
 tile_set = SubResource("TileSet_hyqgw")
 
+[node name="SpawnPoint" type="Marker2D" parent="TileMapLayer" unique_id=798794113]
+
 [node name="player" parent="." unique_id=1448665637 instance=ExtResource("1_w3snd")]
 position = Vector2(326, 225)
 
@@ -45,3 +47,6 @@ position = Vector2(98, 424)
 [node name="AmmoBox" parent="AmmoBox" unique_id=567279028 instance=ExtResource("1_74kyy")]
 modulate = Color(0, 1, 1, 1)
 position = Vector2(314, 122)
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=719758357]
+spawn_path = NodePath("..")
