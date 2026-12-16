@@ -2,7 +2,6 @@
 
 [ext_resource type="PackedScene" uid="uid://by1ik032ikga1" path="res://scenes/ammo_crate.tscn" id="1_74kyy"]
 [ext_resource type="Script" uid="uid://cu4vdulbu5npp" path="res://scripts/testlevel.gd" id="1_bx6wm"]
-[ext_resource type="PackedScene" uid="uid://cm05idtueudek" path="res://scenes/player.tscn" id="1_w3snd"]
 [ext_resource type="Texture2D" uid="uid://bf5d5nyrs24o5" path="res://assets/tileset.png" id="2_bx6wm"]
 [ext_resource type="PackedScene" uid="uid://c0s1fjy3hc7be" path="res://scenes/enemyspawn.tscn" id="4_kx2s4"]
 [ext_resource type="PackedScene" uid="uid://k12f88k3sjov" path="res://scenes/shop.tscn" id="5_b5yu0"]
@@ -24,11 +23,7 @@ tile_set = SubResource("TileSet_hyqgw")
 
 [node name="SpawnPoint" type="Marker2D" parent="TileMapLayer" unique_id=798794113]
 
-[node name="player" parent="." unique_id=1448665637 instance=ExtResource("1_w3snd")]
-position = Vector2(326, 225)
-
-[node name="Camera2D" type="Camera2D" parent="player" unique_id=56550279]
-position_smoothing_enabled = true
+[node name="Players" type="Node2D" parent="." unique_id=1724424537]
 
 [node name="Node" type="Node" parent="." unique_id=1921815945]
 

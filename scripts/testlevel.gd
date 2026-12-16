@@ -1,7 +1,7 @@
 extends Node2D
 
 @onready var tile_map: TileMapLayer = $TileMapLayer
-@onready var player: CharacterBody2D = $player
+@onready var players: Node2D = $Players
 @onready var http_request: HTTPRequest = $HTTPRequest
 
 const CHUNK_SIZE: int = 20
@@ -49,54 +49,58 @@ func _process(_delta: float) -> void:
 	process_chunk_queue()
 
 # --- Proximity & Infinite Generation ---
+
 func check_player_chunk_proximity() -> void:
-	if player == null or not is_instance_valid(player):
-		return
 
-	# Convert player world position to tile coordinates
-	var effective_tile_size: Vector2 = Vector2(TILE_PIXEL_SIZE) * MAP_SCALE
-	var player_tile: Vector2i = Vector2i(
-		int(floor(player.global_position.x / effective_tile_size.x)),
-		int(floor(player.global_position.y / effective_tile_size.y))
-	)
+	for player in players.get_children():
 
-	# Calculate current chunk coordinates
-	var current_chunk: Vector2i = Vector2i(
-		int(floor(float(player_tile.x) / CHUNK_SIZE)),
-		int(floor(float(player_tile.y) / CHUNK_SIZE))
-	)
+		if not is_instance_valid(player):
+			continue
 
-	# Coordinates inside current chunk (0 to 19)
-	var local_x: int = posmod(player_tile.x, CHUNK_SIZE)
-	var local_y: int = posmod(player_tile.y, CHUNK_SIZE)
+		if player.is_queued_for_deletion():
+			continue
 
-	# Check borders and diagonal corners
-	var check_offsets: Array[Vector2i] = []
+		# Convert player world position to tile coordinates
+		var effective_tile_size: Vector2 = Vector2(TILE_PIXEL_SIZE) * MAP_SCALE
 
-	if local_x <= TRIGGER_DISTANCE:
-		check_offsets.append(Vector2i(-1, 0)) # Left
-	elif local_x >= CHUNK_SIZE - 1 - TRIGGER_DISTANCE:
-		check_offsets.append(Vector2i(1, 0))  # Right
+		var player_tile: Vector2i = Vector2i(
+			int(floor(player.global_position.x / effective_tile_size.x)),
+			int(floor(player.global_position.y / effective_tile_size.y))
+		)
 
-	if local_y <= TRIGGER_DISTANCE:
-		check_offsets.append(Vector2i(0, -1)) # Top
-	elif local_y >= CHUNK_SIZE - 1 - TRIGGER_DISTANCE:
-		check_offsets.append(Vector2i(0, 1))  # Bottom
+		# Calculate current chunk coordinates
+		var current_chunk: Vector2i = Vector2i(
+			int(floor(float(player_tile.x) / CHUNK_SIZE)),
+			int(floor(float(player_tile.y) / CHUNK_SIZE))
+		)
 
-	# Include diagonals if near corner
-	if local_x <= TRIGGER_DISTANCE and local_y <= TRIGGER_DISTANCE:
-		check_offsets.append(Vector2i(-1, -1))
-	elif local_x >= CHUNK_SIZE - 1 - TRIGGER_DISTANCE and local_y <= TRIGGER_DISTANCE:
-		check_offsets.append(Vector2i(1, -1))
-	elif local_x <= TRIGGER_DISTANCE and local_y >= CHUNK_SIZE - 1 - TRIGGER_DISTANCE:
-		check_offsets.append(Vector2i(-1, 1))
-	elif local_x >= CHUNK_SIZE - 1 - TRIGGER_DISTANCE and local_y >= CHUNK_SIZE - 1 - TRIGGER_DISTANCE:
-		check_offsets.append(Vector2i(1, 1))
+		var local_x: int = posmod(player_tile.x, CHUNK_SIZE)
+		var local_y: int = posmod(player_tile.y, CHUNK_SIZE)
 
-	# Queue neighbors that don't exist yet
-	for offset in check_offsets:
-		var target_chunk: Vector2i = current_chunk + offset
-		request_chunk(target_chunk)
+		var check_offsets: Array[Vector2i] = []
+
+		if local_x <= TRIGGER_DISTANCE:
+			check_offsets.append(Vector2i(-1, 0))
+		elif local_x >= CHUNK_SIZE - 1 - TRIGGER_DISTANCE:
+			check_offsets.append(Vector2i(1, 0))
+
+		if local_y <= TRIGGER_DISTANCE:
+			check_offsets.append(Vector2i(0, -1))
+		elif local_y >= CHUNK_SIZE - 1 - TRIGGER_DISTANCE:
+			check_offsets.append(Vector2i(0, 1))
+
+		if local_x <= TRIGGER_DISTANCE and local_y <= TRIGGER_DISTANCE:
+			check_offsets.append(Vector2i(-1, -1))
+		elif local_x >= CHUNK_SIZE - 1 - TRIGGER_DISTANCE and local_y <= TRIGGER_DISTANCE:
+			check_offsets.append(Vector2i(1, -1))
+		elif local_x <= TRIGGER_DISTANCE and local_y >= CHUNK_SIZE - 1 - TRIGGER_DISTANCE:
+			check_offsets.append(Vector2i(-1, 1))
+		elif local_x >= CHUNK_SIZE - 1 - TRIGGER_DISTANCE and local_y >= CHUNK_SIZE - 1 - TRIGGER_DISTANCE:
+			check_offsets.append(Vector2i(1, 1))
+
+		for offset in check_offsets:
+			request_chunk(current_chunk + offset)
+
 
 func request_chunk(chunk_coord: Vector2i) -> void:
 	if generated_chunks.has(chunk_coord) or pending_chunks.has(chunk_coord):

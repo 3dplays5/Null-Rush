@@ -13,6 +13,9 @@ size = Vector2(128, 128)
 [node name="player" type="CharacterBody2D" unique_id=1448665637 groups=["player"]]
 script = ExtResource("1_i3pqv")
 
+[node name="Camera2D" type="Camera2D" parent="." unique_id=2001787463]
+position_smoothing_enabled = true
+
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1424461315]
 scale = Vector2(0.25, 0.25)
 texture = ExtResource("1_4flbx")

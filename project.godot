@@ -19,6 +19,7 @@ config/icon="res://assets/icon.svg"
 
 Save="*uid://cur1qvrn7ipfr"
 Globals="*uid://dvhmii0elf3ow"
+MultiplayerManager="*uid://o3tquoukjklw"
 
 [display]
 

@@ -1,3 +1,9 @@
-res://scripts/start.gd
 res://scenes/start.tscn
+res://scripts/start.gd
+res://scenes/player.tscn
+res://scripts/MultiplayerManager.gd
 res://scenes/testlevel.tscn
+res://scripts/player.gd
+res://scripts/testlevel.gd
+res://scripts/enemy.gd
+res://scripts/enemyspawn.gd
