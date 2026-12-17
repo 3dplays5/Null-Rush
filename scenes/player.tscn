@@ -8,8 +8,6 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dkoqu"]
 size = Vector2(128, 128)
 
-[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_dqkch"]
-
 [node name="player" type="CharacterBody2D" unique_id=1448665637 groups=["player"]]
 script = ExtResource("1_i3pqv")
 
@@ -66,9 +64,6 @@ theme_override_font_sizes/font_size = 29
 text = "ENEMIES LEFT"
 
 [node name="shop UI" parent="CanvasLayer" unique_id=396503215 instance=ExtResource("4_hqtel")]
-
-[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1941929386]
-replication_config = SubResource("SceneReplicationConfig_dqkch")
 
 [connection signal="ammoup" from="CanvasLayer/shop UI" to="." method="_on_shop_ui_ammoup"]
 [connection signal="healthup" from="CanvasLayer/shop UI" to="." method="_on_shop_ui_healthup"]

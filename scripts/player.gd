@@ -20,6 +20,16 @@ var is_dead: bool = false
 
 
 func _ready() -> void:
+	print("PLAYER SCRIPT READY")
+	print("PLAYER PROCESS MODE: ", process_mode)
+	print("PLAYER IS INSIDE TREE: ", is_inside_tree())
+	print("PLAYER PROCESSING: ", is_processing())
+	print("PLAYER PHYSICS PROCESSING: ", is_physics_processing())
+	print("TREE PAUSED: ", get_tree().paused)
+	print("PLAYER PARENT: ", get_parent().name)
+	print("PARENT PROCESS MODE: ", get_parent().process_mode)
+	print("PARENT PROCESSING: ", get_parent().is_processing())
+	print("PARENT PHYSICS PROCESSING: ", get_parent().is_physics_processing())
 	var is_owner = is_multiplayer_authority()
 
 	print("PLAYER: ", name)
@@ -33,10 +43,12 @@ func _ready() -> void:
 	shopui.hide()
 
 func _process(delta: float) -> void:
-	print("PROCESS RUNNING")
+	pass
+	#print("PROCESS CALLBACK")
 
 func _physics_process(delta: float) -> void:
-	print("Physics running")
+	#print("Physics running")
+	#print("PHYSICS CALLBACK")
 
 	# Only control your own player.
 	if not is_multiplayer_authority():

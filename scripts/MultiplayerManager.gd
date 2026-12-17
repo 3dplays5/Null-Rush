@@ -52,6 +52,7 @@ func _on_peer_disconnected(pid: int) -> void:
 
 
 func enter_game() -> void:
+	print("TREE PAUSED BEFORE SCENE CHANGE: ", get_tree().paused)
 	get_tree().change_scene_to_file("res://scenes/testlevel.tscn")
 	await get_tree().scene_changed
 
@@ -95,6 +96,9 @@ func spawn_player(pid: int) -> void:
 		return
 
 	var player = PLAYER.instantiate()
+	print("PLAYER SCENE: ", player.scene_file_path)
+	print("PLAYER SCRIPT: ", player.get_script())
+	print("PLAYER PROCESS MODE: ", player.process_mode)
 	player.name = str(pid)
 	player.set_multiplayer_authority(pid)
 

@@ -45,6 +45,10 @@ func _ready() -> void:
 	Globals.playing = true
 
 func _process(_delta: float) -> void:
+	#print("LEVEL PROCESS CALLBACK")
+	var player = players.get_node_or_null("1")
+	if player:
+		print("PLAYER STILL EXISTS: ", player.is_inside_tree())
 	check_player_chunk_proximity()
 	process_chunk_queue()
 

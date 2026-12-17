@@ -1,40 +1,47 @@
+
 extends Control
 
 @onready var multiplayer_ui = $UI/Multiplayer
 
-const PLAYER = preload("res://scenes/player.tscn")
-
-var peer = ENetMultiplayerPeer.new()
-
 func _on_button_pressed() -> void:
-	get_tree().change_scene_to_file("res://scenes/testlevel.tscn")
-
+	# For now, use the Host button for multiplayer.
+	print("Use Host or Join to enter a multiplayer game.")
 
 func _on_quit_button_pressed() -> void:
 	get_tree().quit()
 
 
 func _on_host_pressed() -> void:
-	peer.create_server(25565)
-	multiplayer.multiplayer_peer = peer
-	
-	multiplayer.peer_connected.connect(
-		func(pid):
-			print("Peer " + str(pid) + " has joined the game!")
-			add_player(pid)
-	)
-	
-	add_player(multiplayer.get_unique_id())
+	var error = MultiplayerManager.host_game()
+
+	if error != OK:
+		print("Could not host game: ", error)
+		return
+
 	multiplayer_ui.hide()
-	get_tree().change_scene_to_file("res://scenes/testlevel.tscn")
+	MultiplayerManager.enter_game()
 
 
 func _on_join_pressed() -> void:
-	peer.create_client("localhost", 25565)
-	multiplayer.multiplayer_peer = peer
+	if not multiplayer.connected_to_server.is_connected(_on_connected):
+		multiplayer.connected_to_server.connect(_on_connected)
+
+	if not multiplayer.server_disconnected.is_connected(_on_disconnected):
+		multiplayer.server_disconnected.connect(_on_disconnected)
+
+	var error = MultiplayerManager.join_game("localhost")
+
+	if error != OK:
+		print("Could not join game: ", error)
+		return
+
 	multiplayer_ui.hide()
 
-func add_player(pid):
-	var player = PLAYER.instantiate()
-	player.name = str(pid)
-	add_child(player)
+
+func _on_connected() -> void:
+	print("Successfully connected!")
+	MultiplayerManager.enter_game()
+
+
+func _on_disconnected() -> void:
+	print("Disconnected from server!")
