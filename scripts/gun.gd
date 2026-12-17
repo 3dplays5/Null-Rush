@@ -36,5 +36,9 @@ func _process(delta: float) -> void:
 
 func fire():
 	var b = bullet.instantiate()
-	owner.owner.add_child(b)
-	b.transform = $Marker2D.global_transform
+
+	var game = get_tree().current_scene
+	var bullet_container = game.get_node("Node")
+
+	bullet_container.add_child(b)
+	b.global_transform = $Marker2D.global_transform

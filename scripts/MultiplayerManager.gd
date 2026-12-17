@@ -204,3 +204,4 @@ func remove_enemy(enemy_name: String) -> void:
 	if enemy:
 		Globals.enemies_alive -= 1
 		enemy.queue_free()
+		
